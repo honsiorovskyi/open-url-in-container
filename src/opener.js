@@ -36,7 +36,7 @@ function error(e) {
 }
 
 async function main() {
-	let params, container = null;
+	let params;
 	try {
 		params = parseQuery()
 	} catch(e) {
@@ -44,26 +44,8 @@ async function main() {
 		return
 	}
 
-	if(params.name !== 'default'){
-		try {
-			container = await getContainer(params)
-		} catch (e) {
-			error(`Error getting container: ${e}.`)
-			return
-		}
-
-		if (!container) {
-			try {
-				container = await createContainer(params)
-			} catch (e) {
-				error(`Error creating container: ${e}.`)
-				return
-			}
-		}
-	}
-
 	try {
-		await newTab(container, params)
+		await enqueueNewTab(params)
 	} catch (e) {
 		error(`Error creating new tab: ${e}.`)
 		return
@@ -82,49 +64,19 @@ function parseQuery() {
 	return params
 }
 
-async function getContainer(params) {
-	if (params.id) {
-		return await browser.contextualIdentities.get(params.id)
-	}
-	
-	let containers = await browser.contextualIdentities.query({
-		name: params.name,
-	})
-	return containers[0]
-}
-
-async function createContainer(params) {
-	return await browser.contextualIdentities.create({
-		name: params.name,
-		color: params.color,
-		icon: params.icon,
-	})
-}
-
-async function newTab(container, params) {
-	const browserInfo = await browser.runtime.getBrowserInfo()
+async function enqueueNewTab(params) {
 	const currentTab = await browser.tabs.getCurrent()
-	let cookieStoreId = 'firefox-default'
+	const createdTab = await browser.runtime.sendMessage({
+		type: 'open-url-in-container.open',
+		params: params,
+		openerTab: {
+			id: currentTab.id,
+			index: currentTab.index,
+		},
+	})
+	await browser.tabs.remove(currentTab.id)
 
-	if(container !== null){
-		cookieStoreId = container.cookieStoreId
-	}
-
-	let createTabParams = {
-		cookieStoreId: cookieStoreId,
-		url: params.url,
-		index: currentTab.index,
-		pinned: params.pinned,
-	}
-
-	if (browserInfo.version >= 58) {
-		createTabParams.openInReaderMode = params.openInReaderMode
-	} else {
-		console.warn('openInReaderMode parameter is not supported in Firefox < 58')
-	}
-
-	browser.tabs.create(createTabParams)
-	browser.tabs.remove(currentTab.id)
+	return createdTab
 }
 
 main()
