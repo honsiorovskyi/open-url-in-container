@@ -40,6 +40,14 @@ Open `https://mozilla.org` in a container named `MyContainer`. If the container 
 $ firefox 'ext+container:name=MyContainer&color=orange&icon=fruit&url=https://mozilla.org&pinned=true&signature=ea7214f675398e93764ba44504070221633b0d5dce6c4263715f1cca89ab5f86'
 ```
 
+Open `https://mozilla.org` in a container named `MyContainer` without switching to the new tab.
+`background` is not covered by the signature, so a page can add it when a link is Ctrl/Cmd+clicked
+(the extension cannot see which keys were held).
+
+```bash
+$ firefox 'ext+container:name=MyContainer&url=https://mozilla.org&background=true&signature=ea7214f675398e93764ba44504070221633b0d5dce6c4263715f1cca89ab5f86'
+```
+
 Also it will work with the [links on the site](ext+container:name=MyContainer&url=https://mozilla.org):
 
 ```html
