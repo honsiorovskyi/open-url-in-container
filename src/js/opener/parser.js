@@ -55,6 +55,7 @@ const openerParamsSchema = {
     index: [integer],
     pinned: [boolean],
     openInReaderMode: [boolean],
+    background: [boolean],
 
     // global validators
     __validators: [atLeastOneRequired(['id', 'name'])],

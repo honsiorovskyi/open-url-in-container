@@ -77,6 +77,12 @@ describe('opener/parser.js', () => {
             expect(() => { parseOpenerParams(hashString({ pinned: 'foo', url: 'http://example.org/', name: 'foo' })) }).to.throw()
         })
 
+        it('should sanitize background', () => {
+            expect(parseOpenerParams(hashString({ background: 'true', url: 'http://example.org/', name: 'foo' })))
+                .to.deep.equal({ background: true, url: 'http://example.org/', name: 'foo' })
+            expect(() => { parseOpenerParams(hashString({ background: 'foo', url: 'http://example.org/', name: 'foo' })) }).to.throw()
+        })
+
         it('should sanitize openInReaderMode', () => {
             expect(parseOpenerParams(hashString({ openInReaderMode: true, url: 'http://example.org/', name: 'foo' })))
                 .to.deep.equal({ openInReaderMode: true, url: 'http://example.org/', name: 'foo' })

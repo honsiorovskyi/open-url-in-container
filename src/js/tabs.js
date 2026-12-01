@@ -12,6 +12,7 @@ export async function newTab(container, params) {
             url: params.url,
             index: params.index || currentTab.index + 1,
             pinned: params.pinned,
+            active: !params.background,
         }
 
         if (browserInfo.version >= 58) {
@@ -21,6 +22,13 @@ export async function newTab(container, params) {
         }
 
         await browser.tabs.create(createTabParams)
+
+        // Firefox selects this opener tab even when the link was opened in
+        // the background, so go back to the tab the link was clicked in.
+        if (params.background && currentTab.active && currentTab.openerTabId !== undefined) {
+            await browser.tabs.update(currentTab.openerTabId, { active: true })
+        }
+
         await browser.tabs.remove(currentTab.id)
     } catch (e) {
         throw new Error(`creating new tab: ${e}`)

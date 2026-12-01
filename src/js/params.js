@@ -16,6 +16,7 @@ export class OpenerParameters {
         index,
         pinned,
         openInReaderMode,
+        background,
     }) {
         this._data = {
             // container properties
@@ -30,6 +31,10 @@ export class OpenerParameters {
             pinned: pinned,
             openInReaderMode: openInReaderMode,
         }
+
+        // Not part of _data, so not signed: it only decides whether the new
+        // tab takes focus, not which container or URL is opened.
+        this._background = background
     }
 
     // container properties
@@ -43,6 +48,7 @@ export class OpenerParameters {
     get index() { return this._data.index }
     get pinned() { return this._data.pinned }
     get openInReaderMode() { return this._data.openInReaderMode }
+    get background() { return this._background }
 
     toQueryString() {
         const qs = new URLSearchParams()
